@@ -11,10 +11,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script src="vendor/mqtt.min.js" defer></script>
 <style>
 :root{
   --bg:#14121c; --panel:#1e1b29; --panel2:#2a2638; --text:#f4f1fa; --muted:#a49db8;
-  --line:#3a3550; --accent:#ffd23f; --danger:#ff5a5f; --ok:#3ddc84;
+  --line:#3a3550; --accent:#ffd23f; --danger:#ff5a5f; --ok:#3ddc84; --warn:#ffb020;
   --red:#e53935; --orange:#fb8c00; --yellow:#fdd835; --green:#43a047;
   --blue:#1e88e5; --indigo:#3949ab; --violet:#8e24aa;
   --radius:16px;
@@ -34,22 +35,44 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
 .app{max-width:560px;margin:0 auto;padding:12px 14px 24px;display:flex;flex-direction:column;gap:12px;min-height:100%}
 
 /* Header */
-header{display:flex;align-items:center;gap:10px}
+header{display:flex;align-items:center;gap:8px}
 .logo{width:40px;height:40px;flex:none}
 .title{flex:1;min-width:0}
-.title h1{margin:0;font-size:1.25rem;letter-spacing:.3px;line-height:1.1}
-.title .dest{color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.iconbtn{width:42px;height:42px;border-radius:12px;background:var(--panel);display:grid;place-items:center;border:1px solid var(--line)}
+.title h1{margin:0;font-size:1.2rem;letter-spacing:.3px;line-height:1.1}
+.title .dest{color:var(--muted);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{width:42px;height:42px;border-radius:12px;background:var(--panel);display:grid;place-items:center;border:1px solid var(--line);flex:none}
 .iconbtn svg{width:22px;height:22px}
+
+/* Room pill */
+.roompill{display:none;align-items:center;justify-content:center;gap:8px;font-size:.85rem;font-weight:600;
+  background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 12px;align-self:center}
+.roompill.show{display:flex}
+.sdot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.sdot.ok{background:var(--ok)} .sdot.wait{background:var(--warn);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
 
 /* Status strip */
 .status{display:flex;gap:8px}
 .stat{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
 .stat b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums}
 .stat span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.stat.late b{color:var(--danger)}
 
 .rainbowbar{display:flex;gap:4px;height:10px}
 .rainbowbar i{flex:1;border-radius:6px;background:var(--panel2);transition:background .3s}
+
+.pace{display:none;flex-direction:column;gap:5px}
+.pace.show{display:flex}
+.pace .track{height:8px;border-radius:6px;background:var(--panel2);position:relative;overflow:hidden}
+.pace .fill{position:absolute;inset:0 auto 0 0;background:var(--muted);border-radius:6px}
+.pace .lbl{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted)}
+.pace .lbl b{color:var(--text)}
+.pace .lbl b.ahead{color:var(--ok)} .pace .lbl b.behind{color:var(--warn)}
+
+.banner{display:none;align-items:center;gap:10px;background:var(--warn);color:#1b1828;border-radius:12px;padding:10px 12px;font-weight:600;font-size:.9rem}
+.banner.show{display:flex}
+.banner span{flex:1}
+.banner button{background:#1b1828;color:#fff;border-radius:10px;padding:8px 12px;font-weight:700}
 
 .rule{font-size:.82rem;color:var(--muted);text-align:center;display:flex;align-items:center;justify-content:center;gap:6px}
 .rule svg{width:16px;height:16px;flex:none}
@@ -64,6 +87,7 @@ header{display:flex;align-items:center;gap:10px}
 }
 .stripe:active{transform:scale(.98)}
 .stripe .swatch{width:38px;height:38px;border-radius:10px;flex:none;background:var(--c);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.stripe .swatch.split{background:linear-gradient(135deg,var(--blue) 50%,var(--indigo) 50%)}
 .stripe .name{font-weight:700;font-size:1.15rem;flex:1}
 .stripe .name small{display:block;font-weight:400;font-size:.75rem;color:var(--muted);margin-top:2px}
 .stripe .check{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}
@@ -90,9 +114,10 @@ header{display:flex;align-items:center;gap:10px}
 .cyber:active{transform:translateY(3px);box-shadow:0 1px 0 #15161a}
 .cyber svg{width:64px;height:28px}
 .row{display:flex;gap:10px}
-.btn{flex:1;min-height:50px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-weight:600}
+.btn{flex:1;min-height:50px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-weight:600;padding:0 10px}
 .btn.primary{background:var(--accent);color:#1b1828;border-color:transparent}
 .btn.danger{background:var(--danger);color:#fff;border-color:transparent}
+.btn.small{min-height:40px;flex:none}
 .btn:disabled{opacity:.4}
 
 /* Log */
@@ -101,6 +126,7 @@ details.log summary{font-weight:600;cursor:pointer}
 .log ul{list-style:none;margin:8px 0 0;padding:0;font-size:.88rem;max-height:220px;overflow:auto}
 .log li{padding:6px 0;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center}
 .log li time{color:var(--muted);font-variant-numeric:tabular-nums;min-width:62px}
+.log li.undone{opacity:.45;text-decoration:line-through}
 .dot{width:12px;height:12px;border-radius:50%;flex:none}
 
 /* Modal */
@@ -113,33 +139,58 @@ details.log summary{font-weight:600;cursor:pointer}
 }
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .sheet h2{margin:0 0 6px;font-size:1.25rem}
+.sheet h3{margin:18px 0 8px;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
 .sheet p{margin:0 0 14px;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .chip{padding:12px 16px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-weight:600;min-width:64px}
 .chip.sel{background:var(--accent);color:#1b1828;border-color:transparent}
-label.field{display:block;margin-bottom:14px}
-label.field span{display:block;font-size:.8rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
-input[type=text]{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);user-select:text}
+label.field{display:block;margin-bottom:12px}
+label.field span{display:block;font-size:.8rem;color:var(--muted);margin-bottom:6px}
+input[type=text],input[type=time]{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);user-select:text;-webkit-user-select:text}
+input.code{text-transform:uppercase;letter-spacing:6px;font-size:1.4rem;text-align:center;font-weight:800}
+.inline{display:flex;gap:8px;align-items:center}
+.inline input{flex:1}
+.seg{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.seg button{text-align:left;padding:12px 14px;border-radius:12px;background:var(--panel2);border:2px solid transparent}
+.seg button b{display:block}
+.seg button small{color:var(--muted)}
+.seg button.sel{border-color:var(--accent)}
 .toggle{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
 .switch{width:52px;height:30px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);position:relative;flex:none}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:.2s}
 .switch.on{background:var(--ok)}
 .switch.on::after{left:25px;background:#fff}
+.bigcode{font-size:2.6rem;font-weight:900;letter-spacing:10px;text-align:center;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.note{font-size:.8rem;color:var(--muted);margin:12px 0 0}
+.rules{font-size:.92rem;line-height:1.45;padding-left:18px;margin:0 0 14px}
+
+/* Scoreboard */
+table.score{width:100%;border-collapse:collapse;font-size:.95rem;margin-bottom:6px}
+table.score th{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600;text-align:right;padding:6px 4px}
+table.score th:first-child,table.score td:first-child{text-align:left}
+table.score td{padding:9px 4px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+table.score td:first-child{font-weight:700}
+.medal{margin-right:6px}
+.records{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.rec{background:var(--panel2);border-radius:12px;padding:10px}
+.rec b{display:block;font-size:1.2rem}
+.rec span{font-size:.75rem;color:var(--muted)}
 .hist{list-style:none;padding:0;margin:0 0 14px;font-size:.9rem}
 .hist li{padding:8px 0;border-top:1px solid var(--line)}
 .hist li b{display:block}
 .hist li span{color:var(--muted);font-size:.82rem}
-.rules{font-size:.92rem;line-height:1.45;padding-left:18px;margin:0 0 14px}
 
 /* End / reset overlays */
 .overlay{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
 .overlay.open{display:flex}
 .overlay.win{background:linear-gradient(180deg,var(--red),var(--orange),var(--yellow),var(--green),var(--blue),var(--indigo),var(--violet))}
-.overlay.win .card,.overlay.lose .card{background:rgba(20,18,28,.88);color:#fff;border-radius:22px;padding:22px;max-width:420px;width:100%}
-.overlay.lose{background:rgba(20,18,28,.94)}
+.overlay .card{background:rgba(20,18,28,.9);color:#fff;border-radius:22px;padding:22px;max-width:420px;width:100%}
+.overlay.lose{background:rgba(20,18,28,.95)}
 .overlay h2{margin:0 0 6px;font-size:2rem}
 .overlay .card p{margin:0 0 6px;opacity:.9}
-.overlay .card .btn{margin-top:14px;width:100%}
+.overlay .card .btn{margin-top:10px;width:100%;color:#fff}
+.overlay .card .btn.primary{color:#1b1828}
+.overlay .card .btn:not(.primary){background:transparent;border-color:rgba(255,255,255,.3)}
 .flash{position:fixed;inset:0;z-index:70;pointer-events:none;display:none;align-items:center;justify-content:center;background:rgba(255,40,40,.35)}
 .flash.go{display:flex;animation:flash 1.6s ease forwards}
 .flash div{background:#15161a;color:#fff;font-weight:900;font-size:1.6rem;padding:18px 26px;border-radius:18px;border:3px solid #9aa0a8;transform:rotate(-4deg);text-align:center}
@@ -148,10 +199,14 @@ input[type=text]{width:100%;font:inherit;padding:12px 14px;border-radius:12px;bo
 .shake{animation:shake .5s}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:65}
-.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:.9rem;z-index:80;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);
+  background:var(--text);color:var(--bg);padding:10px 16px;border-radius:18px;font-weight:600;font-size:.9rem;z-index:80;
+  display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1;pointer-events:auto}
-.toast button{color:var(--accent);font-weight:800;filter:brightness(.7)}
-:root.light .toast button{filter:none;color:#7a5c00}
+.toast button{font-weight:800;color:#7a5c00}
+:root:not(.light) .toast button{color:#8a6a00}
+.toast .tchips{display:flex;flex-wrap:wrap;gap:6px;width:100%;justify-content:center}
+.toast .tchips button{background:var(--bg);color:var(--text);border-radius:999px;padding:6px 12px;font-weight:600;font-size:.85rem}
 .ver{text-align:center;color:var(--muted);font-size:.72rem}
 </style>
 </head>
@@ -170,19 +225,29 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:65}
     </svg>
     <div class="title">
       <h1>Rainbow Road Trip</h1>
-      <div class="dest" id="destLabel">Tap ⚙ to set a destination</div>
+      <div class="dest" id="destLabel"></div>
     </div>
+    <button class="iconbtn" id="scoreBtn" aria-label="Scoreboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3a3 3 0 0 1-3 4M7 5H4a3 3 0 0 0 3 4"/></svg>
+    </button>
     <button class="iconbtn" id="settingsBtn" aria-label="Settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button>
   </header>
 
+  <button class="roompill" id="roomPill"><span class="sdot" id="sdot"></span><span id="roomText"></span></button>
+
   <div class="status">
     <div class="stat"><b id="foundCount">0/7</b><span>Colors</span></div>
-    <div class="stat"><b id="timer">0:00</b><span>Trip time</span></div>
+    <div class="stat" id="timeStat"><b id="timer">0:00</b><span id="timerLbl">Trip time</span></div>
     <div class="stat"><b id="cyberCount">0</b><span>Cybertrucks</span></div>
   </div>
   <div class="rainbowbar" id="rainbowbar"></div>
+  <div class="pace" id="pace">
+    <div class="track"><div class="fill" id="paceFill"></div></div>
+    <div class="lbl"><span id="paceLeft"></span><b id="paceVerdict"></b></div>
+  </div>
+  <div class="banner" id="lateBanner"><span>Past your arrival time. Are you there?</span><button id="lateArrive">We arrived</button></div>
 
   <div class="rule">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
@@ -206,315 +271,506 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:65}
     <summary>Trip log</summary>
     <ul id="logList"></ul>
   </details>
-  <div class="ver">v1.1.0</div>
+  <div class="ver">v2.0.0</div>
 </div>
 
-<!-- Generic modal -->
 <div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
-
-<!-- Overlays -->
 <div class="overlay" id="endOverlay"><div class="card" id="endCard"></div></div>
 <div class="flash" id="flash"><div>CYBERTRUCK!<small>All colors reset</small></div></div>
 <canvas id="confetti"></canvas>
-<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo">UNDO</button></div>
+<div class="toast" id="toast"></div>
 
 <script>
 (() => {
 'use strict';
 
-const COLORS = [
-  {id:'red',    name:'Red',    hint:''},
-  {id:'orange', name:'Orange', hint:''},
-  {id:'yellow', name:'Yellow', hint:''},
-  {id:'green',  name:'Green',  hint:''},
+/* =====================================================================
+   Colors and modes
+   ===================================================================== */
+const ALL_COLORS = [
+  {id:'red',    name:'Red'},
+  {id:'orange', name:'Orange'},
+  {id:'yellow', name:'Yellow'},
+  {id:'green',  name:'Green'},
   {id:'blue',   name:'Blue',   hint:'Regular / bright blue'},
-  {id:'indigo', name:'Indigo', hint:'Deep navy-purple blue'},
+  {id:'indigo', name:'Indigo', hint:'Navy or dark blue counts'},
   {id:'violet', name:'Violet', hint:'Purple'},
 ];
-const KEY = 'rainbowRoadTrip.v1';
-const $ = s => document.querySelector(s);
+function activeColors(){
+  const mode = S.trip.meta.colorMode || 'seven';
+  if (mode === 'six'){
+    return ALL_COLORS.filter(c => c.id !== 'indigo')
+      .map(c => c.id === 'blue' ? Object.assign({}, c, {name:'Blue / Indigo', hint:'Any blue or navy', split:true}) : c);
+  }
+  return ALL_COLORS;
+}
+const colorName = id => (activeColors().find(c => c.id === id) || ALL_COLORS.find(c => c.id === id) || {name:id}).name;
 
-/* ---------- State ---------- */
-function freshTrip(dest){
-  return {destination: dest || '', startedAt: Date.now(), endedAt: null, status:'playing',
-          found: {}, cybertrucks: 0, log: []};
+/* =====================================================================
+   State
+   Trip state is an append-only event log plus last-writer-wins registers,
+   so any two phones' copies can be merged in any order and agree.
+   ===================================================================== */
+const KEY = 'rainbowRoadTrip.v2';
+const OLD_KEY = 'rainbowRoadTrip.v1';
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+function freshTrip(meta){
+  const now = Date.now();
+  return {
+    id: uid(), startedAt: now,
+    meta: Object.assign({destination:'', deadline:null, players:[], colorMode:'seven'}, meta || {}, {at: now}),
+    status: {value:'playing', at: now, endedAt: null},
+    events: {}
+  };
 }
 function load(){
   try{
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && s.trip) return s;
+    if (s && s.trip && s.trip.events) return s;
   }catch(e){}
-  return {trip: freshTrip(''), players: [], history: [], theme:'dark', askSpotter:true, wakeLock:true};
+  const base = {trip: null, room: null, theme:'dark', askSpotter:true, wakeLock:true, history: []};
+  // Carry settings and players over from v1
+  try{
+    const o = JSON.parse(localStorage.getItem(OLD_KEY));
+    if (o){
+      base.theme = o.theme || 'dark';
+      base.askSpotter = o.askSpotter !== false;
+      base.wakeLock = o.wakeLock !== false;
+      base.history = (o.history || []).map(h => Object.assign({tripId: uid(), total:7, spotters:{}, cyberBy:{}}, h));
+      base.trip = freshTrip({players: o.players || [], destination: (o.trip && o.trip.destination) || ''});
+    }
+  }catch(e){}
+  if (!base.trip) base.trip = freshTrip();
+  return base;
 }
 let S = load();
-let undoStack = [];
+let undoStack = [];      // closures for this phone's own actions
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
-function snapshot(label){
-  undoStack.push({trip: JSON.parse(JSON.stringify(S.trip)), label});
-  if (undoStack.length > 20) undoStack.shift();
-}
-function logEvent(type, data){
-  S.trip.log.unshift(Object.assign({type, at: Date.now()}, data));
+
+/* ---------- Derived view of the trip ---------- */
+function derive(trip){
+  const colors = activeColors(), ids = colors.map(c => c.id);
+  const evs = Object.entries(trip.events).map(([id, e]) => Object.assign({id}, e)).sort((a, b) => a.at - b.at);
+  const live = evs.filter(e => !e.undone);
+  const cybers = live.filter(e => e.type === 'cyber');
+  const lastReset = cybers.reduce((m, e) => Math.max(m, e.at), 0);
+  const found = {};
+  live.forEach(e => {
+    if (e.type !== 'found' || e.at <= lastReset) return;
+    let cid = e.color;
+    if (cid === 'indigo' && !ids.includes('indigo')) cid = 'blue';
+    if (!ids.includes(cid) || found[cid]) return;
+    found[cid] = e;
+  });
+  const spotters = {}, cyberBy = {};
+  live.forEach(e => {
+    if (e.type === 'found' && e.by) spotters[e.by] = (spotters[e.by] || 0) + 1;
+    if (e.type === 'cyber' && e.by) cyberBy[e.by] = (cyberBy[e.by] || 0) + 1;
+  });
+  return {colors, found, foundN: Object.keys(found).length, total: colors.length,
+          cybertrucks: cybers.length, events: evs, spotters, cyberBy};
 }
 
-/* ---------- Helpers ---------- */
+/* ---------- Merge two copies of a trip ---------- */
+function mergeTrips(a, b){
+  if (!a) return clone(b);
+  if (!b) return clone(a);
+  if (a.id !== b.id) return clone(b.startedAt > a.startedAt ? b : a);
+  const out = clone(a);
+  if (b.meta.at > out.meta.at) out.meta = clone(b.meta);
+  if (b.status.at > out.status.at) out.status = clone(b.status);
+  for (const [id, eb] of Object.entries(b.events)){
+    const ea = out.events[id];
+    if (!ea){ out.events[id] = clone(eb); continue; }
+    ea.undone = !!(ea.undone || eb.undone);
+    if ((eb.byAt || 0) > (ea.byAt || 0)){ ea.by = eb.by; ea.byAt = eb.byAt; }
+  }
+  return out;
+}
+const clone = o => JSON.parse(JSON.stringify(o));
+function stable(o){
+  if (Array.isArray(o)) return '[' + o.map(stable).join(',') + ']';
+  if (o && typeof o === 'object') return '{' + Object.keys(o).sort().map(k => JSON.stringify(k) + ':' + stable(o[k])).join(',') + '}';
+  return JSON.stringify(o);
+}
+
+/* ---------- Reconcile: auto-win, history ---------- */
+function reconcile(){
+  const t = S.trip, d = derive(t);
+  if (t.status.value === 'playing' && d.foundN === d.total){
+    t.status = {value:'won', at: Date.now(), endedAt: Date.now()};
+    justWon = true;
+  }
+  const ended = t.status.value !== 'playing';
+  const i = S.history.findIndex(h => h.tripId === t.id);
+  if (ended){
+    const entry = historyEntry(t, d, t.status.value);
+    if (i >= 0) S.history[i] = entry; else S.history.unshift(entry);
+  } else if (i >= 0){
+    S.history.splice(i, 1);
+  }
+  S.history = S.history.slice(0, 100);
+}
+function historyEntry(t, d, result){
+  return {tripId: t.id, destination: t.meta.destination, startedAt: t.startedAt,
+          endedAt: t.status.endedAt || Date.now(), result, found: d.foundN, total: d.total,
+          cybertrucks: d.cybertrucks, spotters: d.spotters, cyberBy: d.cyberBy};
+}
+function archiveIfAbandoned(t){
+  const d = derive(t);
+  if (t.status.value === 'playing' && (d.events.length)){
+    if (!S.history.some(h => h.tripId === t.id)) S.history.unshift(historyEntry(t, d, 'abandoned'));
+  }
+}
+
+/* Every local change goes through here */
+let justWon = false;
+function commit(opts){
+  reconcile();
+  save();
+  render();
+  if (!(opts && opts.noSync)) Sync.publishSoon();
+  if (justWon){ justWon = false; celebrate(); }
+}
+
+/* =====================================================================
+   Helpers
+   ===================================================================== */
 const fmtClock = t => new Date(t).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
 function fmtDur(ms){
   const s = Math.max(0, Math.floor(ms/1000)), h = Math.floor(s/3600), m = Math.floor(s%3600/60), sec = s%60;
   return h ? `${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}` : `${m}:${String(sec).padStart(2,'0')}`;
 }
-const colorById = id => COLORS.find(c => c.id === id);
-const foundCount = () => COLORS.filter(c => S.trip.found[c.id]).length;
+function fmtLeft(ms){
+  const m = Math.ceil(Math.abs(ms) / 60000), h = Math.floor(m / 60), mm = m % 60;
+  return (h ? `${h}h ${String(mm).padStart(2,'0')}m` : `${mm}m`);
+}
 function buzz(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-/* ---------- Render ---------- */
+/* =====================================================================
+   Render
+   ===================================================================== */
 function render(){
   document.documentElement.classList.toggle('light', S.theme === 'light');
-  const t = S.trip;
-  $('#destLabel').textContent = t.destination ? `Destination: ${t.destination}` : 'Tap ⚙ to set a destination';
-  $('#foundCount').textContent = `${foundCount()}/7`;
-  $('#cyberCount').textContent = t.cybertrucks;
+  const t = S.trip, d = derive(t), playing = t.status.value === 'playing';
 
-  $('#rainbowbar').innerHTML = COLORS.map(c =>
-    `<i style="${t.found[c.id] ? `background:var(--${c.id})` : ''}"></i>`).join('');
+  $('#destLabel').textContent = t.meta.destination ? `Destination: ${t.meta.destination}` : 'Tap ⚙ to set a destination';
+  $('#foundCount').textContent = `${d.foundN}/${d.total}`;
+  $('#cyberCount').textContent = d.cybertrucks;
 
-  $('#stripes').innerHTML = COLORS.map(c => {
-    const f = t.found[c.id];
+  $('#rainbowbar').innerHTML = d.colors.map(c =>
+    `<i style="${d.found[c.id] ? `background:var(--${c.id})` : ''}"></i>`).join('');
+
+  $('#stripes').innerHTML = d.colors.map(c => {
+    const f = d.found[c.id];
     const sub = f ? `Found ${fmtClock(f.at)}${f.by ? ' · ' + esc(f.by) : ''}` : (c.hint || '&nbsp;');
     return `<button class="stripe ${c.id} ${f ? 'found' : ''}" data-id="${c.id}" style="--c:var(--${c.id})">
-      <span class="swatch"></span>
+      <span class="swatch ${c.split && !f ? 'split' : ''}"></span>
       <span class="name">${c.name}<small>${sub}</small></span>
       <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
     </button>`;
   }).join('');
 
   $('#undoBtn').disabled = undoStack.length === 0;
-  const playing = t.status === 'playing';
   $('#cyberBtn').disabled = !playing;
   $('#arriveBtn').disabled = !playing;
 
-  $('#logList').innerHTML = t.log.length ? t.log.map(e => {
-    if (e.type === 'found'){
-      const c = colorById(e.color);
-      return `<li><time>${fmtClock(e.at)}</time><span class="dot" style="background:var(--${c.id})"></span>${c.name}${e.by ? ' spotted by ' + esc(e.by) : ' spotted'}</li>`;
-    }
-    if (e.type === 'cyber') return `<li><time>${fmtClock(e.at)}</time>⚠️ Cybertruck${e.by ? ' (' + esc(e.by) + ')' : ''}: lost ${e.lost} color${e.lost === 1 ? '' : 's'}</li>`;
-    if (e.type === 'unmark'){ const c = colorById(e.color); return `<li><time>${fmtClock(e.at)}</time>↩ ${c.name} removed</li>`; }
-    if (e.type === 'win') return `<li><time>${fmtClock(e.at)}</time>🌈 Full rainbow!</li>`;
-    if (e.type === 'arrive') return `<li><time>${fmtClock(e.at)}</time>🏁 Arrived</li>`;
+  $('#logList').innerHTML = d.events.length ? d.events.slice().reverse().map(e => {
+    const cls = e.undone ? ' class="undone"' : '';
+    if (e.type === 'found') return `<li${cls}><time>${fmtClock(e.at)}</time><span class="dot" style="background:var(--${e.color})"></span>${colorName(e.color)}${e.by ? ' · ' + esc(e.by) : ''}</li>`;
+    if (e.type === 'cyber') return `<li${cls}><time>${fmtClock(e.at)}</time>⚠️ Cybertruck${e.by ? ' · ' + esc(e.by) : ''}</li>`;
     return '';
-  }).join('') : '<li>Nothing yet. Eyes on the road (well, the other cars).</li>';
+  }).join('') : '<li>Nothing yet. Eyes on the other cars.</li>';
 
-  renderEnd();
+  renderRoom();
+  renderEnd(d);
   tick();
 }
 
 function tick(){
-  const t = S.trip;
-  $('#timer').textContent = fmtDur((t.endedAt || Date.now()) - t.startedAt);
+  const t = S.trip, d = derive(t), now = t.status.endedAt || Date.now();
+  const dl = t.meta.deadline, playing = t.status.value === 'playing';
+  const timeStat = $('#timeStat');
+  if (dl && playing){
+    const left = dl - now;
+    $('#timer').textContent = left >= 0 ? fmtLeft(left) : '-' + fmtLeft(left);
+    $('#timerLbl').textContent = left >= 0 ? 'Time left' : 'Over time';
+    timeStat.classList.toggle('late', left < 0);
+    // Pace: share of colors found vs. share of time used
+    const total = Math.max(1, dl - t.startedAt), used = Math.min(1, Math.max(0, (now - t.startedAt) / total));
+    const expected = used * d.total, diff = d.foundN - expected;
+    $('#pace').classList.add('show');
+    $('#paceFill').style.width = (used * 100).toFixed(1) + '%';
+    $('#paceLeft').textContent = `Arrive by ${fmtClock(dl)}`;
+    const v = $('#paceVerdict');
+    v.className = diff >= 0.5 ? 'ahead' : diff <= -1 ? 'behind' : '';
+    v.textContent = diff >= 0.5 ? 'Ahead of pace' : diff <= -1 ? 'Behind pace' : 'On pace';
+    $('#lateBanner').classList.toggle('show', left < 0);
+  } else {
+    $('#timer').textContent = fmtDur(now - t.startedAt);
+    $('#timerLbl').textContent = 'Trip time';
+    timeStat.classList.remove('late');
+    $('#pace').classList.remove('show');
+    $('#lateBanner').classList.remove('show');
+  }
 }
 
 let endDismissedFor = null;
-function renderEnd(){
+function renderEnd(d){
   const t = S.trip, ov = $('#endOverlay');
   ov.className = 'overlay';
-  if (t.status === 'playing' || endDismissedFor === t.endedAt){ return; }
-  const dur = fmtDur(t.endedAt - t.startedAt);
-  if (t.status === 'won'){
-    ov.classList.add('open','win');
+  if (t.status.value === 'playing' || endDismissedFor === t.status.at) return;
+  const dur = fmtDur((t.status.endedAt || Date.now()) - t.startedAt);
+  const top = Object.entries(d.spotters).sort((a, b) => b[1] - a[1])[0];
+  const mvp = top ? `<p>Top spotter: <b>${esc(top[0])}</b> (${plural(top[1], 'color')})</p>` : '';
+  const undoBtn = undoStack.length ? `<button class="btn" data-act="undo">↶ Undo</button>` : '';
+  if (t.status.value === 'won'){
+    ov.classList.add('open', 'win');
     $('#endCard').innerHTML = `<h2>🌈 Full Rainbow!</h2>
-      <p>All 7 colors in <b>${dur}</b>${t.destination ? ` on the way to ${esc(t.destination)}` : ''}.</p>
-      <p>Cybertrucks survived: <b>${t.cybertrucks}</b></p>
+      <p>All ${d.total} colors in <b>${dur}</b>${t.meta.destination ? ` on the way to ${esc(t.meta.destination)}` : ''}.</p>
+      <p>Cybertrucks survived: <b>${d.cybertrucks}</b></p>${mvp}
       <button class="btn primary" data-act="new">Start a new trip</button>
-      <button class="btn" data-act="view">View the board</button>`;
+      <button class="btn" data-act="view">View the board</button>${undoBtn}`;
   } else {
-    ov.classList.add('open','lose');
-    const missing = COLORS.filter(c => !t.found[c.id]).map(c => c.name).join(', ');
+    ov.classList.add('open', 'lose');
+    const missing = d.colors.filter(c => !d.found[c.id]).map(c => c.name).join(', ');
     $('#endCard').innerHTML = `<h2>🏁 Arrived</h2>
-      <p>The rainbow got away this time: <b>${foundCount()}/7</b> colors.</p>
+      <p>The rainbow got away this time: <b>${d.foundN}/${d.total}</b> colors.</p>
       <p>Still missing: ${missing}</p>
-      <p>Cybertrucks: <b>${t.cybertrucks}</b> · Trip time: <b>${dur}</b></p>
+      <p>Cybertrucks: <b>${d.cybertrucks}</b> · Trip time: <b>${dur}</b></p>${mvp}
       <button class="btn primary" data-act="new">Start a new trip</button>
-      <button class="btn" data-act="view">View the board</button>`;
+      <button class="btn" data-act="view">View the board</button>${undoBtn}`;
   }
 }
 
-/* ---------- Actions ---------- */
-function markFound(id, by){
-  snapshot(`${colorById(id).name} found`);
-  S.trip.found[id] = {at: Date.now(), by: by || ''};
-  logEvent('found', {color:id, by: by || ''});
+/* =====================================================================
+   Actions (each pushes its own undo)
+   ===================================================================== */
+function addEvent(e){
+  const id = uid();
+  S.trip.events[id] = Object.assign({at: Date.now(), by:'', byAt: Date.now(), undone:false}, e);
+  return id;
+}
+function setUndone(id){ if (S.trip.events[id]) S.trip.events[id].undone = true; }
+function setStatus(value){
+  const now = Date.now();
+  S.trip.status = {value, at: now, endedAt: value === 'playing' ? null : now};
+}
+
+function markFound(cid, by){
+  const tripId = S.trip.id;
+  const id = addEvent({type:'found', color:cid, by: by || ''});
+  undoStack.push({label: `${colorName(cid)} found`, tripId, run(){
+    setUndone(id);
+    if (S.trip.status.value === 'won') setStatus('playing');
+  }});
   buzz(40);
-  if (foundCount() === 7){
-    S.trip.status = 'won'; S.trip.endedAt = Date.now();
-    logEvent('win', {});
-    finishTrip();
-    save(); render(); confetti(); buzz([80,60,80,60,200]);
-    return;
+  commit();
+  if (S.trip.status.value === 'playing'){
+    const el = document.querySelector(`.stripe[data-id="${cid}"]`);
+    if (el) el.classList.add('pop');
+    showToast(`${colorName(cid)} found!`, {undo:true});
   }
-  save(); render();
-  const el = document.querySelector(`.stripe[data-id="${id}"]`);
-  if (el) el.classList.add('pop');
-  showToast(`${colorById(id).name} found!`);
 }
-function unmark(id){
-  snapshot(`${colorById(id).name} removed`);
-  delete S.trip.found[id];
-  logEvent('unmark', {color:id});
-  save(); render();
-  showToast(`${colorById(id).name} removed`);
+function unmark(cid){
+  const d = derive(S.trip), e = d.found[cid];
+  if (!e) return;
+  const tripId = S.trip.id;
+  setUndone(e.id);
+  undoStack.push({label: `${colorName(cid)} removed`, tripId, run(){
+    addEvent({type:'found', color:e.color, by:e.by, at:e.at});
+  }});
+  commit();
+  showToast(`${colorName(cid)} removed`, {undo:true});
 }
-function cybertruck(by){
-  snapshot('Cybertruck reset');
-  const lost = foundCount();
-  S.trip.found = {};
-  S.trip.cybertrucks++;
-  logEvent('cyber', {by: by || '', lost});
-  save(); render();
+function cybertruck(){
+  const lost = derive(S.trip).foundN, tripId = S.trip.id;
+  const id = addEvent({type:'cyber', by:''});
+  undoStack.push({label:'Cybertruck reset', tripId, run(){ setUndone(id); }});
+  commit();
   buzz([300,100,300]);
   const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
   const app = $('#app'); app.classList.remove('shake'); void app.offsetWidth; app.classList.add('shake');
-  showToast(lost ? `Lost ${lost} color${lost === 1 ? '' : 's'}` : 'Nothing to lose. Lucky!');
+  const ask = S.askSpotter && S.trip.meta.players.length;
+  showToast(lost ? `Lost ${plural(lost, 'color')}` : 'Nothing to lose. Lucky!', {
+    undo:true, chips: ask ? S.trip.meta.players : null, chipLabel:'Who saw it?',
+    onChip: name => {
+      const ev = S.trip.events[id]; if (!ev || S.trip.id !== tripId) return;
+      ev.by = name; ev.byAt = Date.now(); commit();
+      showToast(`Cybertruck curse goes to ${name}`);
+    }, ms: ask ? 7000 : 3500
+  });
 }
 function arrive(){
-  snapshot('Arrived');
-  S.trip.status = 'arrived'; S.trip.endedAt = Date.now();
-  logEvent('arrive', {});
-  finishTrip();
-  save(); render();
-}
-function finishTrip(){
-  const t = S.trip;
-  S.history.unshift({destination: t.destination, startedAt: t.startedAt, endedAt: t.endedAt,
-    result: t.status, found: foundCount(), cybertrucks: t.cybertrucks});
-  S.history = S.history.slice(0, 50);
+  const tripId = S.trip.id;
+  setStatus('arrived');
+  undoStack.push({label:'Arrived', tripId, run(){ setStatus('playing'); }});
+  commit();
 }
 function undo(){
-  const u = undoStack.pop();
-  if (!u) return;
-  const wasEnded = S.trip.status !== 'playing';
-  S.trip = u.trip;
-  if (wasEnded && S.trip.status === 'playing') S.history.shift();
-  save(); render();
-  hideToast();
-  showToast(`Undid: ${u.label}`, false);
+  let u;
+  while ((u = undoStack.pop()) && u.tripId !== S.trip.id){}
+  if (!u){ render(); return; }
+  u.run();
+  endDismissedFor = null;
+  commit();
+  showToast(`Undid: ${u.label}`);
 }
-function newTrip(dest){
+function newTrip(destination){
+  archiveIfAbandoned(S.trip);
+  const m = S.trip.meta;
+  S.trip = freshTrip({destination, players: m.players, colorMode: m.colorMode, deadline: null});
   undoStack = [];
-  S.trip = freshTrip(dest !== undefined ? dest : S.trip.destination);
-  save(); render();
+  endDismissedFor = null;
+  commit();
+}
+function setMeta(patch){
+  S.trip.meta = Object.assign({}, S.trip.meta, patch, {at: Date.now()});
+  commit();
 }
 
-/* ---------- Toast ---------- */
+function celebrate(){
+  confetti(); buzz([80,60,80,60,200]);
+}
+
+/* =====================================================================
+   Toast
+   ===================================================================== */
 let toastTimer;
-function showToast(msg, withUndo = true){
-  $('#toastMsg').textContent = msg;
-  $('#toastUndo').style.display = withUndo && undoStack.length ? '' : 'none';
-  $('#toast').classList.add('show');
+function showToast(msg, o){
+  o = o || {};
+  const el = $('#toast');
+  const showUndo = o.undo && undoStack.length;
+  el.innerHTML = `<span>${esc(msg)}</span>${showUndo ? '<button data-t="undo">UNDO</button>' : ''}` +
+    (o.chips ? `<div class="tchips"><span style="align-self:center;font-size:.8rem">${esc(o.chipLabel || '')}</span>${o.chips.map(p => `<button data-chip="${esc(p)}">${esc(p)}</button>`).join('')}</div>` : '');
+  el.querySelectorAll('[data-chip]').forEach(b => b.onclick = () => { hideToast(); o.onChip(b.dataset.chip); });
+  const ub = el.querySelector('[data-t=undo]'); if (ub) ub.onclick = () => { hideToast(); undo(); };
+  el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(hideToast, 3500);
+  toastTimer = setTimeout(hideToast, o.ms || 3500);
 }
 function hideToast(){ $('#toast').classList.remove('show'); }
-$('#toastUndo').onclick = undo;
 
-/* ---------- Modal ---------- */
+/* =====================================================================
+   Sheets
+   ===================================================================== */
 function openSheet(html, bind){
   $('#sheet').innerHTML = html;
   $('#scrim').classList.add('open');
+  $('#sheet').scrollTop = 0;
   bind && bind($('#sheet'));
 }
 function closeSheet(){ $('#scrim').classList.remove('open'); }
 $('#scrim').addEventListener('click', e => { if (e.target.id === 'scrim') closeSheet(); });
 
-function pickSpotter(title, subtitle, confirmLabel, confirmClass, onDone){
-  const players = S.players;
-  const needPick = S.askSpotter && players.length;
-  if (!needPick && !confirmLabel){ onDone(''); return; }
-  let chosen = '';
-  openSheet(`<h2>${title}</h2><p>${subtitle}</p>
-    ${needPick ? `<div class="chips">${players.map(p => `<button class="chip" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>` : ''}
-    <div class="row">
-      <button class="btn" data-act="cancel">Cancel</button>
-      <button class="btn ${confirmClass || 'primary'}" data-act="ok">${confirmLabel || 'Skip name'}</button>
-    </div>`, sh => {
-    sh.querySelectorAll('.chip').forEach(ch => ch.onclick = () => {
-      chosen = ch.dataset.p;
-      if (!confirmLabel){ closeSheet(); onDone(chosen); return; }
-      sh.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === ch));
-    });
+function pickSpotter(cid){
+  const players = S.trip.meta.players;
+  if (!(S.askSpotter && players.length)){ markFound(cid, ''); return; }
+  openSheet(`<h2>Who spotted ${colorName(cid)}?</h2><p>Moving car only!</p>
+    <div class="chips">${players.map(p => `<button class="chip" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+    <div class="row"><button class="btn" data-act="cancel">Cancel</button><button class="btn" data-act="skip">No name</button></div>`, sh => {
+    sh.querySelectorAll('.chip').forEach(ch => ch.onclick = () => { closeSheet(); markFound(cid, ch.dataset.p); });
     sh.querySelector('[data-act=cancel]').onclick = closeSheet;
-    sh.querySelector('[data-act=ok]').onclick = () => { closeSheet(); onDone(chosen); };
+    sh.querySelector('[data-act=skip]').onclick = () => { closeSheet(); markFound(cid, ''); };
   });
 }
 
 /* ---------- Events ---------- */
 $('#stripes').addEventListener('click', e => {
-  const b = e.target.closest('.stripe'); if (!b || S.trip.status !== 'playing') return;
-  const id = b.dataset.id, c = colorById(id);
-  if (S.trip.found[id]){
-    openSheet(`<h2>Remove ${c.name}?</h2><p>Use this if it was a mis-tap or the car turned out to be parked.</p>
+  const b = e.target.closest('.stripe'); if (!b || S.trip.status.value !== 'playing') return;
+  const cid = b.dataset.id, d = derive(S.trip);
+  if (d.found[cid]){
+    openSheet(`<h2>Remove ${colorName(cid)}?</h2><p>Use this if it was a mis-tap or the car turned out to be parked.</p>
       <div class="row"><button class="btn" data-act="cancel">Keep it</button><button class="btn danger" data-act="ok">Remove</button></div>`, sh => {
       sh.querySelector('[data-act=cancel]').onclick = closeSheet;
-      sh.querySelector('[data-act=ok]').onclick = () => { closeSheet(); unmark(id); };
+      sh.querySelector('[data-act=ok]').onclick = () => { closeSheet(); unmark(cid); };
     });
     return;
   }
-  pickSpotter(`Who spotted ${c.name}?`, 'Moving car only!', null, null, by => markFound(id, by));
+  pickSpotter(cid);
 });
-
-$('#cyberBtn').onclick = () => {
-  if (S.trip.status !== 'playing') return;
-  cybertruck('');   // instant reset, no confirmation; Undo in the toast covers mis-taps
-};
+$('#cyberBtn').onclick = () => { if (S.trip.status.value === 'playing') cybertruck(); };
 $('#undoBtn').onclick = undo;
-$('#arriveBtn').onclick = () => {
-  openSheet(`<h2>Arrived?</h2><p>This ends the trip with ${foundCount()}/7 colors.</p>
+function confirmArrive(){
+  const d = derive(S.trip);
+  openSheet(`<h2>Arrived?</h2><p>This ends the trip with ${d.foundN}/${d.total} colors${S.room ? ' for every phone in the room' : ''}.</p>
     <div class="row"><button class="btn" data-act="cancel">Not yet</button><button class="btn primary" data-act="ok">We're here</button></div>`, sh => {
     sh.querySelector('[data-act=cancel]').onclick = closeSheet;
     sh.querySelector('[data-act=ok]').onclick = () => { closeSheet(); arrive(); };
   });
-};
+}
+$('#arriveBtn').onclick = confirmArrive;
+$('#lateArrive').onclick = confirmArrive;
 $('#endOverlay').addEventListener('click', e => {
   const a = e.target.dataset.act;
-  if (a === 'new'){ $('#endOverlay').className = 'overlay'; openNewTrip(); }
-  if (a === 'view'){ endDismissedFor = S.trip.endedAt; $('#endOverlay').className = 'overlay'; }
+  if (a === 'new'){ endDismissedFor = S.trip.status.at; $('#endOverlay').className = 'overlay'; openNewTrip(); }
+  if (a === 'view'){ endDismissedFor = S.trip.status.at; $('#endOverlay').className = 'overlay'; }
+  if (a === 'undo'){ undo(); }
 });
+$('#scoreBtn').onclick = openScoreboard;
+$('#settingsBtn').onclick = openSettings;
+$('#roomPill').onclick = openRoom;
 
 function openNewTrip(){
-  openSheet(`<h2>New trip</h2><p>Clears the board and restarts the clock.</p>
-    <label class="field"><span>Destination (optional)</span><input type="text" id="ntDest" placeholder="e.g. Grandma's house" value="${esc(S.trip.destination)}"></label>
+  openSheet(`<h2>New trip</h2><p>Clears the board and restarts the clock${S.room ? ' on every phone in the room' : ''}.</p>
+    <label class="field"><span>Destination (optional)</span><input type="text" id="ntDest" placeholder="e.g. Grandma's house" value="${esc(S.trip.meta.destination)}"></label>
     <div class="row"><button class="btn" data-act="cancel">Cancel</button><button class="btn primary" data-act="ok">Start trip</button></div>`, sh => {
     sh.querySelector('[data-act=cancel]').onclick = () => { closeSheet(); render(); };
-    sh.querySelector('[data-act=ok]').onclick = () => {
-      const d = sh.querySelector('#ntDest').value.trim();
-      if (S.trip.status === 'playing' && (foundCount() || S.trip.cybertrucks)){
-        S.trip.status = 'abandoned'; S.trip.endedAt = Date.now(); finishTrip();
-      }
-      closeSheet(); newTrip(d);
-    };
+    sh.querySelector('[data-act=ok]').onclick = () => { const v = sh.querySelector('#ntDest').value.trim(); closeSheet(); newTrip(v); };
   });
 }
 
 /* ---------- Settings ---------- */
-$('#settingsBtn').onclick = openSettings;
+function deadlineToInput(dl){
+  if (!dl) return '';
+  const d = new Date(dl);
+  return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+function inputToDeadline(v){
+  if (!v) return null;
+  const [h, m] = v.split(':').map(Number), d = new Date();
+  d.setHours(h, m, 0, 0);
+  if (d.getTime() < Date.now() - 5 * 60000) d.setDate(d.getDate() + 1);   // earlier than now = tomorrow
+  return d.getTime();
+}
 function openSettings(){
-  const hist = S.history.slice(0, 10).map(h => {
-    const d = new Date(h.startedAt).toLocaleDateString([], {month:'short', day:'numeric'});
-    const res = h.result === 'won' ? '🌈 Full rainbow' : h.result === 'arrived' ? `🏁 ${h.found}/7` : `Abandoned ${h.found}/7`;
-    return `<li><b>${res}${h.destination ? ' · ' + esc(h.destination) : ''}</b><span>${d} · ${fmtDur(h.endedAt - h.startedAt)} · ${h.cybertrucks} Cybertruck${h.cybertrucks === 1 ? '' : 's'}</span></li>`;
-  }).join('');
-  const wins = S.history.filter(h => h.result === 'won').length;
+  const m = S.trip.meta;
   openSheet(`<h2>Settings</h2>
-    <label class="field"><span>Destination</span><input type="text" id="stDest" value="${esc(S.trip.destination)}" placeholder="Where are we headed?"></label>
-    <label class="field"><span>Family members (comma separated)</span><input type="text" id="stPlayers" value="${esc(S.players.join(', '))}" placeholder="Mat, Emily"></label>
+    <h3>This trip</h3>
+    <label class="field"><span>Destination</span><input type="text" id="stDest" value="${esc(m.destination)}" placeholder="Where are we headed?"></label>
+    <label class="field"><span>Arrive by (starts the countdown)</span>
+      <div class="inline"><input type="time" id="stDeadline" value="${deadlineToInput(m.deadline)}">
+      <button class="btn small" data-h="1">+1h</button><button class="btn small" data-h="2">+2h</button><button class="btn small" data-act="clearDl">Clear</button></div></label>
+    <h3>Indigo rule</h3>
+    <div class="seg" id="modeSeg">
+      <button data-mode="seven" class="${m.colorMode !== 'six' ? 'sel' : ''}"><b>7 colors</b><small>Indigo is its own color. Navy or dark blue counts as indigo.</small></button>
+      <button data-mode="six" class="${m.colorMode === 'six' ? 'sel' : ''}"><b>6 colors</b><small>Blue and indigo are one color. Easier, fewer arguments.</small></button>
+    </div>
+    <h3>Family</h3>
+    <label class="field"><span>Names (comma separated)</span><input type="text" id="stPlayers" value="${esc(m.players.join(', '))}" placeholder="Mat, Emily"></label>
     <div class="toggle"><span>Ask who spotted each car</span><button class="switch ${S.askSpotter ? 'on' : ''}" data-k="askSpotter"></button></div>
+    <h3>Play together</h3>
+    <button class="btn" data-act="room" style="width:100%">${S.room ? `Room ${S.room.code} (manage)` : '📱 Sync with other phones'}</button>
+    <h3>App</h3>
     <div class="toggle"><span>Keep screen awake</span><button class="switch ${S.wakeLock ? 'on' : ''}" data-k="wakeLock"></button></div>
     <div class="toggle"><span>Light mode</span><button class="switch ${S.theme === 'light' ? 'on' : ''}" data-k="theme"></button></div>
     <div class="row" style="margin:14px 0"><button class="btn" data-act="new">New trip</button><button class="btn" data-act="rules">Rules</button></div>
-    <h2 style="font-size:1rem;margin-top:6px">Past trips ${S.history.length ? `<span style="color:var(--muted);font-weight:400">(${wins} rainbow${wins === 1 ? '' : 's'} in ${S.history.length})</span>` : ''}</h2>
-    ${hist ? `<ul class="hist">${hist}</ul>` : '<p>No finished trips yet.</p>'}
     <button class="btn primary" data-act="done" style="width:100%">Done</button>`, sh => {
+    let mode = m.colorMode || 'seven';
+    const dlInput = sh.querySelector('#stDeadline');
+    sh.querySelectorAll('[data-h]').forEach(b => b.onclick = () => {
+      const d = new Date(Date.now() + (+b.dataset.h) * 3600000);
+      dlInput.value = deadlineToInput(d.getTime());
+    });
+    sh.querySelector('[data-act=clearDl]').onclick = () => { dlInput.value = ''; };
+    sh.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => {
+      mode = b.dataset.mode;
+      sh.querySelectorAll('#modeSeg button').forEach(x => x.classList.toggle('sel', x === b));
+    });
     sh.querySelectorAll('.switch').forEach(sw => sw.onclick = () => {
       const k = sw.dataset.k;
       if (k === 'theme') S.theme = S.theme === 'light' ? 'dark' : 'light';
@@ -522,14 +778,22 @@ function openSettings(){
       sw.classList.toggle('on');
       save(); render(); applyWakeLock();
     });
-    const commit = () => {
-      S.trip.destination = sh.querySelector('#stDest').value.trim();
-      S.players = sh.querySelector('#stPlayers').value.split(',').map(s => s.trim()).filter(Boolean).slice(0, 12);
-      save(); render();
+    const commitSettings = () => {
+      const patch = {
+        destination: sh.querySelector('#stDest').value.trim(),
+        players: sh.querySelector('#stPlayers').value.split(',').map(s => s.trim()).filter(Boolean).slice(0, 12),
+        deadline: inputToDeadline(dlInput.value),
+        colorMode: mode
+      };
+      const cur = S.trip.meta;
+      const changed = patch.destination !== cur.destination || patch.colorMode !== (cur.colorMode || 'seven') ||
+        patch.deadline !== cur.deadline || patch.players.join('|') !== cur.players.join('|');
+      if (changed) setMeta(patch);
     };
-    sh.querySelector('[data-act=done]').onclick = () => { commit(); closeSheet(); };
-    sh.querySelector('[data-act=new]').onclick = () => { commit(); openNewTrip(); };
-    sh.querySelector('[data-act=rules]').onclick = () => { commit(); openRules(); };
+    sh.querySelector('[data-act=done]').onclick = () => { commitSettings(); closeSheet(); };
+    sh.querySelector('[data-act=new]').onclick = () => { commitSettings(); openNewTrip(); };
+    sh.querySelector('[data-act=rules]').onclick = () => { commitSettings(); openRules(); };
+    sh.querySelector('[data-act=room]').onclick = () => { commitSettings(); openRoom(); };
   });
 }
 function openRules(){
@@ -539,50 +803,262 @@ function openRules(){
       <li>The whole family works together on one board.</li>
       <li>Cars must be <b>moving</b>. Parked cars don't count.</li>
       <li>Spot a <b>Cybertruck</b> and every color resets. Start over!</li>
-      <li>Get all 7 before you reach the destination to win.</li>
+      <li>Get every color before you reach the destination to win.</li>
     </ol>
-    <p><b>Blue vs. indigo vs. violet:</b> blue is regular blue, indigo is the deep navy-purple in between, and violet is purple.</p>
+    <p><b>Indigo:</b> in 7-color mode, navy or dark blue counts as indigo and violet means purple. In 6-color mode, blue and indigo are one color.</p>
+    <p><b>Driver:</b> eyes on the road. Passengers keep score.</p>
     <button class="btn primary" data-act="done" style="width:100%">Got it</button>`, sh => {
     sh.querySelector('[data-act=done]').onclick = closeSheet;
   });
 }
 
-/* ---------- Wake lock ---------- */
+/* ---------- Scoreboard ---------- */
+function openScoreboard(){
+  const d = derive(S.trip);
+  const tripRows = mergeCounts(d.spotters, d.cyberBy);
+  // All-time: finished trips in history plus the current trip if it's still running
+  const all = {spot:{}, cyber:{}};
+  const trips = S.history.slice();
+  if (S.trip.status.value === 'playing' && d.events.length) trips.push(historyEntry(S.trip, d, 'playing'));
+  trips.forEach(h => {
+    Object.entries(h.spotters || {}).forEach(([k, v]) => all.spot[k] = (all.spot[k] || 0) + v);
+    Object.entries(h.cyberBy || {}).forEach(([k, v]) => all.cyber[k] = (all.cyber[k] || 0) + v);
+  });
+  const allRows = mergeCounts(all.spot, all.cyber);
+  const finished = S.history.filter(h => h.result === 'won' || h.result === 'arrived');
+  const wins = finished.filter(h => h.result === 'won');
+  const fastest = wins.reduce((b, h) => (!b || (h.endedAt - h.startedAt) < (b.endedAt - b.startedAt)) ? h : b, null);
+  const totalCyber = S.history.reduce((s, h) => s + (h.cybertrucks || 0), 0);
+  const table = rows => rows.length ? `<table class="score"><tr><th>Name</th><th>Colors</th><th>Cybertrucks</th></tr>${rows.map((r, i) =>
+    `<tr><td>${i < 3 && r.spot ? `<span class="medal">${['🥇','🥈','🥉'][i]}</span>` : ''}${esc(r.name)}</td><td>${r.spot}</td><td>${r.cyber}</td></tr>`).join('')}</table>`
+    : '<p>No named spots yet. Add family names in Settings to get credit.</p>';
+  const hist = S.history.slice(0, 15).map(h => {
+    const dt = new Date(h.startedAt).toLocaleDateString([], {month:'short', day:'numeric'});
+    const res = h.result === 'won' ? '🌈 Full rainbow' : h.result === 'arrived' ? `🏁 ${h.found}/${h.total || 7}` : `Abandoned ${h.found}/${h.total || 7}`;
+    return `<li><b>${res}${h.destination ? ' · ' + esc(h.destination) : ''}</b><span>${dt} · ${fmtDur(h.endedAt - h.startedAt)} · ${plural(h.cybertrucks || 0, 'Cybertruck')}</span></li>`;
+  }).join('');
+  openSheet(`<h2>🏆 Scoreboard</h2>
+    <h3>This trip</h3>${table(tripRows)}
+    <h3>All time</h3>${table(allRows)}
+    <div class="records">
+      <div class="rec"><b>${wins.length}/${finished.length}</b><span>Rainbows completed</span></div>
+      <div class="rec"><b>${fastest ? fmtDur(fastest.endedAt - fastest.startedAt) : '–'}</b><span>Fastest rainbow${fastest && fastest.destination ? ' (' + esc(fastest.destination) + ')' : ''}</span></div>
+      <div class="rec"><b>${totalCyber}</b><span>Cybertrucks endured</span></div>
+      <div class="rec"><b>${S.history.length}</b><span>Trips played</span></div>
+    </div>
+    <p class="note">All-time stats are kept on this phone.</p>
+    <h3>Past trips</h3>${hist ? `<ul class="hist">${hist}</ul>` : '<p>No finished trips yet.</p>'}
+    <button class="btn primary" data-act="done" style="width:100%">Done</button>`, sh => {
+    sh.querySelector('[data-act=done]').onclick = closeSheet;
+  });
+}
+function mergeCounts(spot, cyber){
+  const names = new Set([...Object.keys(spot), ...Object.keys(cyber)]);
+  return [...names].map(n => ({name:n, spot: spot[n] || 0, cyber: cyber[n] || 0}))
+    .sort((a, b) => b.spot - a.spot || a.cyber - b.cyber || a.name.localeCompare(b.name));
+}
+
+/* =====================================================================
+   Sync: phones in the same room share the trip over MQTT.
+   Each phone publishes its full trip (retained) to the room topic on
+   two public brokers; receivers merge. Merging is order-independent,
+   so duplicates, delays and dead zones all settle to the same board.
+   ===================================================================== */
+const Sync = (() => {
+  const params = new URLSearchParams(location.search);
+  const BROKERS = params.get('broker') ? [params.get('broker')]
+    : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  const TOPIC = code => `rainbow-road-trip/v2/${code}`;
+  let clients = [], timer = null, adopting = false, adoptTimer = null, onlineCount = 0;
+  const status = () => !S.room ? 'off' : onlineCount > 0 ? 'ok' : 'wait';
+
+  function connect(){
+    disconnect();
+    if (!S.room || !window.mqtt) return;
+    const topic = TOPIC(S.room.code);
+    clients = BROKERS.map(url => {
+      const c = window.mqtt.connect(url, {clientId: 'rrt_' + uid(), clean: true, keepalive: 30,
+        reconnectPeriod: 4000, connectTimeout: 10000, protocolVersion: 4});
+      c._up = false;
+      c.on('connect', () => {
+        c._up = true; recount();
+        c.subscribe(topic, {qos: 1}, () => { if (!adopting) publishNow(); });
+      });
+      c.on('close', () => { if (c._up){ c._up = false; recount(); } });
+      c.on('offline', () => { c._up = false; recount(); });
+      c.on('error', () => {});
+      c.on('message', (tp, buf) => { if (tp === topic) receive(buf.toString()); });
+      return c;
+    });
+    render();
+  }
+  function disconnect(){
+    clients.forEach(c => { try{ c.end(true); }catch(e){} });
+    clients = []; onlineCount = 0;
+  }
+  function recount(){ onlineCount = clients.filter(c => c._up).length; renderRoom(); }
+
+  function receive(txt){
+    let msg; try{ msg = JSON.parse(txt); }catch(e){ return; }
+    if (!msg || !msg.trip || !msg.trip.events) return;
+    const before = stable(S.trip);
+    let merged;
+    if (adopting){
+      // Joining: take the room's trip as-is, keeping this phone's unfinished trip in history
+      if (msg.trip.id !== S.trip.id) archiveIfAbandoned(S.trip);
+      merged = mergeTrips(msg.trip, S.trip.id === msg.trip.id ? S.trip : null);
+      endAdopt();
+    } else {
+      if (msg.trip.id !== S.trip.id && msg.trip.startedAt > S.trip.startedAt) archiveIfAbandoned(S.trip);
+      merged = mergeTrips(S.trip, msg.trip);
+    }
+    if (merged.id !== S.trip.id){ undoStack = []; endDismissedFor = null; }
+    const prevFound = derive(S.trip).foundN, prevCyber = derive(S.trip).cybertrucks;
+    S.trip = merged;
+    if (stable(S.trip) !== before){
+      const d = derive(S.trip);
+      commit({noSync: true});
+      if (d.cybertrucks > prevCyber && S.trip.status.value === 'playing'){
+        buzz([300,100,300]);
+        const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+      } else if (d.foundN > prevFound) buzz(40);
+    }
+    // If we know something the room's copy doesn't, republish the union
+    if (stable(S.trip) !== stable(msg.trip)) publishSoon();
+  }
+  function endAdopt(){ adopting = false; clearTimeout(adoptTimer); }
+
+  function publishSoon(){ clearTimeout(timer); timer = setTimeout(publishNow, 150); }
+  function publishNow(){
+    if (!S.room || adopting) return;
+    const payload = JSON.stringify({v: 2, trip: S.trip});
+    clients.forEach(c => { if (c._up) c.publish(TOPIC(S.room.code), payload, {qos: 1, retain: true}); });
+  }
+
+  function host(){
+    const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    let code = ''; for (let i = 0; i < 5; i++) code += A[Math.floor(Math.random() * A.length)];
+    S.room = {code}; save();
+    adopting = false;
+    connect();
+  }
+  function join(code){
+    S.room = {code: code.toUpperCase()}; save();
+    adopting = true;
+    clearTimeout(adoptTimer);
+    // If the room has no saved trip yet, this phone's trip becomes the room's trip
+    adoptTimer = setTimeout(() => { adopting = false; publishNow(); }, 6000);
+    connect();
+  }
+  function leave(){ S.room = null; save(); adopting = false; disconnect(); render(); }
+
+  return {connect, host, join, leave, publishSoon, status, isAdopting: () => adopting};
+})();
+
+function renderRoom(){
+  const pill = $('#roomPill');
+  if (!S.room){ pill.classList.remove('show'); return; }
+  pill.classList.add('show');
+  const st = Sync.status();
+  $('#sdot').className = 'sdot ' + (st === 'ok' ? 'ok' : 'wait');
+  const line = document.getElementById('roomStatusLine');
+  if (line) line.textContent = st === 'ok' ? '🟢 Connected' : '🟡 Connecting… (needs signal)';
+  $('#roomText').textContent = `Room ${S.room.code} · ` +
+    (Sync.isAdopting() ? 'Joining…' : st === 'ok' ? 'Synced' : navigator.onLine === false ? 'Offline, will catch up' : 'Connecting…');
+}
+
+function roomLink(){ return location.origin + location.pathname + '?room=' + S.room.code; }
+function openRoom(){
+  if (S.room){
+    openSheet(`<h2>Play together</h2><p>Other phones join with this code:</p>
+      <div class="bigcode">${S.room.code}</div>
+      <p style="text-align:center" id="roomStatusLine"></p>
+      <div class="row"><button class="btn primary" data-act="share">Share link</button><button class="btn danger" data-act="leave">Leave room</button></div>
+      <p class="note">Every phone in the room sees the same board. Phones that lose signal catch up when it comes back.
+      The code is the only key, so don't post it publicly.</p>
+      <button class="btn" data-act="done" style="width:100%;margin-top:12px">Done</button>`, sh => {
+      renderRoom();
+      sh.querySelector('[data-act=share]').onclick = async () => {
+        const url = roomLink();
+        try{
+          if (navigator.share) await navigator.share({title:'Rainbow Road Trip', text:`Join our Rainbow Road Trip room ${S.room.code}`, url});
+          else { await navigator.clipboard.writeText(url); showToast('Link copied'); }
+        }catch(e){}
+      };
+      sh.querySelector('[data-act=leave]').onclick = () => { Sync.leave(); closeSheet(); showToast('Left the room. This phone plays solo now.'); };
+      sh.querySelector('[data-act=done]').onclick = closeSheet;
+    });
+    return;
+  }
+  openSheet(`<h2>Play together</h2>
+    <p>Put every phone in the car on the same board. One phone starts a room; the others join with its code.</p>
+    <button class="btn primary" data-act="host" style="width:100%">Start a room with this trip</button>
+    <h3>Or join a room</h3>
+    <div class="inline"><input type="text" class="code" id="joinCode" maxlength="5" placeholder="CODE" autocapitalize="characters" autocomplete="off"><button class="btn small primary" data-act="join">Join</button></div>
+    <p class="note">Joining replaces this phone's current board with the room's board. Needs cell signal to connect.</p>
+    <button class="btn" data-act="done" style="width:100%;margin-top:12px">Cancel</button>`, sh => {
+    sh.querySelector('[data-act=host]').onclick = () => { Sync.host(); openRoom(); };
+    sh.querySelector('[data-act=join]').onclick = () => {
+      const code = sh.querySelector('#joinCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (code.length !== 5){ showToast('Codes are 5 characters'); return; }
+      Sync.join(code); closeSheet(); showToast(`Joining room ${code}…`);
+    };
+    sh.querySelector('[data-act=done]').onclick = closeSheet;
+  });
+}
+function handleRoomLink(){
+  const p = new URLSearchParams(location.search), code = (p.get('room') || '').toUpperCase();
+  if (!code) return;
+  const keep = new URLSearchParams(location.search); keep.delete('room');
+  history.replaceState(null, '', location.pathname + (keep.toString() ? '?' + keep : ''));
+  if (S.room && S.room.code === code) return;
+  openSheet(`<h2>Join room ${esc(code)}?</h2><p>This phone's board will switch to the room's shared board.</p>
+    <div class="row"><button class="btn" data-act="cancel">Not now</button><button class="btn primary" data-act="ok">Join</button></div>`, sh => {
+    sh.querySelector('[data-act=cancel]').onclick = closeSheet;
+    sh.querySelector('[data-act=ok]').onclick = () => { closeSheet(); Sync.join(code); };
+  });
+}
+
+/* =====================================================================
+   Wake lock, confetti, boot
+   ===================================================================== */
 let wl = null;
 async function applyWakeLock(){
   try{
     if (S.wakeLock && 'wakeLock' in navigator && document.visibilityState === 'visible'){
-      if (!wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => wl = null); }
+      if (!wl){ wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => wl = null); }
     } else if (wl){ await wl.release(); wl = null; }
   }catch(e){ wl = null; }
 }
 document.addEventListener('visibilitychange', () => { applyWakeLock(); tick(); });
-document.addEventListener('click', applyWakeLock, {once:true});
+document.addEventListener('click', applyWakeLock, {once: true});
+window.addEventListener('online', renderRoom);
+window.addEventListener('offline', renderRoom);
 
-/* ---------- Confetti ---------- */
 function confetti(){
   const cv = $('#confetti'), ctx = cv.getContext('2d');
   const W = cv.width = innerWidth, H = cv.height = innerHeight;
   const cols = ['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#3949ab','#8e24aa'];
-  const P = Array.from({length:180}, () => ({x:Math.random()*W, y:-20-Math.random()*H*.5, vx:(Math.random()-.5)*3,
-    vy:2+Math.random()*4, s:5+Math.random()*7, r:Math.random()*6, vr:(Math.random()-.5)*.3, c:cols[Math.floor(Math.random()*7)]}));
+  const P = Array.from({length: 180}, () => ({x: Math.random()*W, y: -20 - Math.random()*H*.5, vx: (Math.random()-.5)*3,
+    vy: 2 + Math.random()*4, s: 5 + Math.random()*7, r: Math.random()*6, vr: (Math.random()-.5)*.3, c: cols[Math.floor(Math.random()*7)]}));
   const end = performance.now() + 4500;
   (function frame(now){
-    ctx.clearRect(0,0,W,H);
-    P.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r);
-      ctx.fillStyle = p.c; ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); ctx.restore(); });
-    if (now < end) requestAnimationFrame(frame); else ctx.clearRect(0,0,W,H);
+    ctx.clearRect(0, 0, W, H);
+    P.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.s/2, -p.s/4, p.s, p.s/2); ctx.restore(); });
+    if (now < end) requestAnimationFrame(frame); else ctx.clearRect(0, 0, W, H);
   })(performance.now());
 }
 
-/* ---------- Boot ---------- */
+reconcile(); justWon = false; save();
 setInterval(tick, 1000);
 render();
 applyWakeLock();
+window.addEventListener('load', () => { Sync.connect(); handleRoomLink(); });
 if ('serviceWorker' in navigator && location.protocol !== 'file:'){
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-window.__RRT = {get state(){ return S; }};
+window.__RRT = {get state(){ return S; }, derive: () => derive(S.trip), sync: Sync};
 })();
 </script>
 </body>
