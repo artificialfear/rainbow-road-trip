@@ -31,12 +31,12 @@ with sync_playwright() as p:
     check(st()['trip']['found']['orange']['by'] == 'Emily', 'spotter recorded')
     pg.wait_for_timeout(500); pg.screenshot(path=f'{SHOTS}/3-progress.png', full_page=True)
     # cybertruck
-    pg.click('#cyberBtn'); pg.wait_for_timeout(400); pg.screenshot(path=f'{SHOTS}/4-cyber-confirm.png')
-    pg.click('.chip[data-p="Emily"]'); pg.click('[data-act=ok]')
+    pg.click('#cyberBtn')
+    check(pg.locator('#scrim.open').count() == 0, 'cybertruck resets with no confirmation')
     pg.wait_for_timeout(400); pg.screenshot(path=f'{SHOTS}/5-cyber-flash.png')
     check(len(st()['trip']['found']) == 0 and st()['trip']['cybertrucks'] == 1, 'cybertruck resets all colors')
     pg.click('#undoBtn'); check(len(st()['trip']['found']) == 3, 'undo restores colors')
-    pg.click('#cyberBtn'); pg.click('[data-act=ok]')
+    pg.click('#cyberBtn')
     # persistence
     pg.reload(); pg.wait_for_selector('.stripe')
     check(st()['trip']['cybertrucks'] == 1, 'state persists across reload')

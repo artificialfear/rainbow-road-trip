@@ -206,7 +206,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:65}
     <summary>Trip log</summary>
     <ul id="logList"></ul>
   </details>
-  <div class="ver">v1.0.0</div>
+  <div class="ver">v1.1.0</div>
 </div>
 
 <!-- Generic modal -->
@@ -465,9 +465,7 @@ $('#stripes').addEventListener('click', e => {
 
 $('#cyberBtn').onclick = () => {
   if (S.trip.status !== 'playing') return;
-  const n = foundCount();
-  pickSpotter('Cybertruck spotted?', n ? `All ${n} found color${n === 1 ? '' : 's'} will be wiped for everyone.` : 'You have no colors yet, so nothing to lose.',
-    'Reset colors', 'danger', by => cybertruck(by));
+  cybertruck('');   // instant reset, no confirmation; Undo in the toast covers mis-taps
 };
 $('#undoBtn').onclick = undo;
 $('#arriveBtn').onclick = () => {

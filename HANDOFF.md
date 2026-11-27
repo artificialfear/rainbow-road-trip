@@ -6,7 +6,7 @@ Phone-first web app for the Graham family's road-trip game. Hosted on GitHub Pag
 ## Rules (decided by Mat)
 - 7 colors: red, orange, yellow, green, blue, indigo, violet. (Mat's first list skipped green; he chose to include it.)
 - One shared team board. Order doesn't matter.
-- A Cybertruck sighting resets every color for everyone.
+- A Cybertruck sighting resets every color for everyone. As of v1.1 the button resets immediately with no confirmation (Mat asked to remove it); Undo covers mis-taps. A Cybertruck no longer records who spotted it.
 - Moving cars only; parked cars don't count. The app shows this as a reminder and doesn't enforce it.
 - Win = all 7 before arriving. "We arrived" ends the trip as a loss.
 
